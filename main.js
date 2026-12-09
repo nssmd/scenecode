@@ -1,4 +1,4 @@
-// COMPASS page: play videos only while visible, code tabs, BibTeX copy.
+// SceneCode page: play videos only while visible, code tabs, BibTeX copy.
 (function () {
   var vids = document.querySelectorAll('video[data-auto]');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,5 +52,90 @@
 
   document.querySelectorAll('a.soon').forEach(function (a) {
     a.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+})();
+
+// Motion layer: reveal on scroll, count-up numbers, growing bars, SceneCode lines, scroll progress, hero video.
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+
+  // hero montage: plays on its own, pauses when off screen or with reduced motion
+  var hero = document.querySelector('.hero-bg');
+  if (hero) {
+    if (reduce) { hero.removeAttribute('autoplay'); hero.pause(); }
+    else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { var p = hero.play(); if (p && p.catch) p.catch(function () {}); } else hero.pause(); });
+      }).observe(hero);
+    }
+  }
+
+  // scroll progress in the header
+  var bar = document.querySelector('.progress span');
+  if (bar) {
+    var tick = false;
+    var upd = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')'; tick = false;
+    };
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+
+  // SceneCode: wrap each line so it can light up in turn
+  document.querySelectorAll('.codeblock:not(.bib) pre code').forEach(function (c) {
+    var lines = c.innerHTML.split('\n');
+    c.innerHTML = lines.map(function (l, i) {
+      return '<span class="ln" style="animation-delay:' + Math.min(i * 0.07, 2.2).toFixed(2) + 's">' + l + '</span>';
+    }).join('\n');
+  });
+
+  if (reduce || !('IntersectionObserver' in window)) return;
+  root.classList.add('anim');
+
+  // reveal targets
+  var sel = ['.shead', '.prose', '.demo', '.highlights figure', '.stats li', 'figure.wide', '.steps li', '.baselines li', '.rblock',
+             '.task', '.codeblock', '.notes-wrap', '.chart'].join(',');
+  var els = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) { return !el.closest('.hero-band'); });
+  // stagger siblings in grids
+  els.forEach(function (el) {
+    el.classList.add('rv');
+    var p = el.parentElement, idx = p ? Array.prototype.indexOf.call(p.children, el) : 0;
+    if (el.matches('.highlights figure, .stats li, .steps li, .baselines li')) el.style.transitionDelay = (idx * 0.08) + 's';
+  });
+
+  function countUp(el) {
+    var to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10);
+    var from = el.dataset.from ? parseFloat(el.dataset.from) : 0, t0 = null, dur = 1400;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var u = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - u, 3);
+      el.textContent = (from + (to - from) * e).toFixed(dec);
+      if (u < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec);
+    }
+    requestAnimationFrame(step);
+    setTimeout(function () { el.textContent = to.toFixed(dec); }, dur + 400);
+  }
+
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target; el.classList.add('in'); io.unobserve(el);
+      el.querySelectorAll('[data-count]').forEach(countUp);
+      if (el.matches('[data-count]')) countUp(el);
+      if (el.classList.contains('codeblock')) el.classList.add('play');
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  els.forEach(function (el) { io.observe(el); });
+  document.querySelectorAll('.bars').forEach(function (b) { io.observe(b); });
+
+  // replay the line animation when a program tab is opened
+  document.querySelectorAll('[role="tab"]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var pane = document.getElementById(t.getAttribute('aria-controls'));
+      if (!pane) return;
+      pane.querySelectorAll('.codeblock').forEach(function (cb) { cb.classList.remove('play'); void cb.offsetWidth; cb.classList.add('play'); });
+    });
   });
 })();
