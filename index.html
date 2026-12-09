@@ -17,10 +17,12 @@
   <div class="container bar">
     <a class="logo" href="#top">SceneCode</a>
     <nav aria-label="Sections">
+      <a class="navlink" href="#compare">Compare</a>
       <a class="navlink" href="#abstract">Abstract</a>
       <a class="navlink" href="#method">Method</a>
       <a class="navlink" href="#results">Results</a>
       <a class="navlink opt" href="#tasks">Real robot</a>
+      <a class="navlink opt" href="#gallery">Rollouts</a>
       <a class="navlink opt" href="#more">More</a>
       <a class="navlink opt" href="#programs">Programs</a>
       <a class="navlink opt" href="#cite">Cite</a>
@@ -97,6 +99,41 @@
     </figure>
   </div>
 </section>
+
+<!-- ============================ comparisons ============================ -->
+<section id="compare" class="container grid">
+  <div class="rail shead">
+    <h2>Side by side</h2>
+    <p class="lead">Every method on the same scene, played together. Pick a task.</p>
+  </div>
+  <div class="wide cmpview">
+    <div class="ctabs" role="tablist" aria-label="Comparison videos">
+      <button type="button" class="ctab" role="tab" aria-selected="true" data-k="bowl">Block in bowl</button>
+      <button type="button" class="ctab" role="tab" aria-selected="false" data-k="cups1">Stack cups 1</button>
+      <button type="button" class="ctab" role="tab" aria-selected="false" data-k="cups2">Stack cups 2</button>
+      <button type="button" class="ctab" role="tab" aria-selected="false" data-k="studs">12 studs</button>
+      <button type="button" class="ctab" role="tab" aria-selected="false" data-k="robodojo">RoboDojo</button>
+      <button type="button" class="ctab" role="tab" aria-selected="false" data-k="libero">LIBERO</button>
+      <button type="button" class="ctab" role="tab" aria-selected="false" data-k="controls">Controls</button>
+    </div>
+    <div class="frame ar-169"><video id="cmp-player" src="media/cmp_bowl.mp4" poster="media/cmp_bowl_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video"></video></div>
+    <p class="cap" id="cmp-cap">Real robot. “put the {red, blue, wooden} block in the bowl”. SceneCode and the Fable 5.2 agent on each block, played in sync with a shared clock; the bars show each trial’s real duration. The baselines failed this task (see the results table).</p>
+  </div>
+</section>
+<script>
+(function(){
+  var T = {"bowl": ["media/cmp_bowl.mp4", "media/cmp_bowl_poster.jpg", "Real robot. “put the {red, blue, wooden} block in the bowl”. SceneCode and the Fable 5.2 agent on each block, played in sync with a shared clock; the bars show each trial’s real duration. The baselines failed this task (see the results table)."], "cups1": ["media/cmp_cups1.mp4", "media/cmp_cups1_poster.jpg", "Real robot. “arrange the cups so that the scene looks like the reference image” (orange, orange, green on top)."], "cups2": ["media/cmp_cups2.mp4", "media/cmp_cups2_poster.jpg", "Real robot. Same instruction, second reference: green at the bottom, two oranges inside."], "studs": ["media/cmp_studs12.mp4", "media/cmp_studs12_poster.jpg", "Real robot. “put blocks into the bowl so that the total number of studs equals the number written on the paper” (12)."], "robodojo": ["media/site_sim_robodojo.mp4", "media/gallery/rd_fold.jpg", "Simulation. π0.5 (left) and SceneCode (right) on the same task and seed; success from the official RoboDojo evaluator."], "libero": ["media/site_sim_libero.mp4", "media/gallery/lb_gap.jpg", "Simulation. π0.5, a reasoner-rewritten instruction, and SceneCode on the same episode."], "controls": ["media/site_sim_ctrl.mp4", "media/gallery/droid_moved.jpg", "Simulation. DROID with the mug moved 8 cm (single episode), and SceneCode given another scene’s program on LIBERO-CF."]};
+  var v = document.getElementById("cmp-player"), cap = document.getElementById("cmp-cap");
+  document.querySelectorAll("#compare .ctab").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("#compare .ctab").forEach(function(x){ x.setAttribute("aria-selected", String(x === b)); });
+      var t = T[b.dataset.k]; v.poster = t[1]; v.src = t[0]; cap.textContent = t[2];
+      var p = v.play(); if (p && p.catch) p.catch(function(){});
+    });
+  });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }, {threshold: .35}).observe(v);
+})();
+</script>
 
 <!-- ============================ abstract ============================ -->
 <section id="abstract" class="container grid">
@@ -284,7 +321,7 @@
 <section id="tasks" class="container grid">
   <div class="rail shead">
     <h2>Real-robot tasks</h2>
-    <p class="lead">Each comparison video shows SceneCode next to the baselines on the same task.</p>
+    <p class="lead">Each comparison video shows SceneCode next to the other methods on the same scene.</p>
   </div>
   <figure class="wide" style="margin-bottom:var(--gap)">
     <div class="frame"><img src="media/realrobot_main.jpg" alt="Keyframes of SceneCode on the four real-robot tasks, one row per task, with the reference image or scene at the left" loading="lazy"></div>
@@ -300,7 +337,7 @@
       </ul>
       <div class="task-body">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_bowl.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, block in the bowl"></video></div>
+          <div class="frame ar-169"><video data-auto src="media/cmp_bowl.mp4" poster="media/cmp_bowl_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, block in the bowl"></video></div>
           <figcaption>SceneCode times: red 1:42, blue 1:01, wooden 0:56. Fable agent: red 1:54 (15 actions), blue 4:44 (28), wooden 0:58 (10). The agent gets no object coordinates, only a depth &ldquo;point&rdquo; tool.</figcaption>
         </figure>
       </div>
@@ -314,7 +351,7 @@
       </ul>
       <div class="task-body has-ref">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_cups1.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 1"></video></div>
+          <div class="frame ar-169"><video data-auto src="media/cmp_cups1.mp4" poster="media/cmp_cups1_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 1"></video></div>
           <figcaption>Comparison on the same scene.</figcaption>
         </figure>
         <figure class="side">
@@ -332,7 +369,7 @@
       </ul>
       <div class="task-body has-ref">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_cups2.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 2"></video></div>
+          <div class="frame ar-169"><video data-auto src="media/cmp_cups2.mp4" poster="media/cmp_cups2_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 2"></video></div>
           <figcaption>Comparison on the same scene.</figcaption>
         </figure>
         <figure class="side">
@@ -350,7 +387,7 @@
       </ul>
       <div class="task-body has-ref">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_studs12.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, 12 studs"></video></div>
+          <div class="frame ar-169"><video data-auto src="media/cmp_studs12.mp4" poster="media/cmp_studs12_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, 12 studs"></video></div>
           <figcaption>Comparison on the same scene. <a class="a-quiet" href="#programs" style="text-decoration:underline">See a program rewrite</a>.</figcaption>
         </figure>
         <figure class="side">
@@ -369,6 +406,72 @@
         <li><span class="n">4</span><span>Block in bowl, red: SceneCode was run in session 1 (2/5) and session 2 (1/1). Session 1 is the first bowl batch; session 2 is everything else.</span></li>
       </ul>
     </div>
+  </div>
+</section>
+
+<!-- ============================ gallery ============================ -->
+<section id="gallery" class="container grid">
+  <div class="rail shead">
+    <h2>Rollouts</h2>
+    <p class="lead">Successful SceneCode trials on the real robot and in three simulators. Real-robot clips are sped up; the speed is noted under each clip.</p>
+  </div>
+  <div class="wide gallery">
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/real_cups2.mp4" poster="media/gallery/real_cups2.jpg" muted loop playsinline preload="none" aria-label="Stack cups: green at the bottom, two oranges inside"></video></div>
+      <figcaption><span class="gtag">Real robot</span> Stack cups: green at the bottom, two oranges inside <span class="gmeta">2:08, shown at 8×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/real_cups1.mp4" poster="media/gallery/real_cups1.jpg" muted loop playsinline preload="none" aria-label="Stack cups: orange, orange, green on top"></video></div>
+      <figcaption><span class="gtag">Real robot</span> Stack cups: orange, orange, green on top <span class="gmeta">2:05, shown at 8×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/real_studs12.mp4" poster="media/gallery/real_studs12.jpg" muted loop playsinline preload="none" aria-label="Blocks in the bowl totalling the number on the paper"></video></div>
+      <figcaption><span class="gtag">Real robot</span> Blocks in the bowl totalling the number on the paper <span class="gmeta">1:58, shown at 7×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/real_bowl_red.mp4" poster="media/gallery/real_bowl_red.jpg" muted loop playsinline preload="none" aria-label="Put the red block in the bowl"></video></div>
+      <figcaption><span class="gtag">Real robot</span> Put the red block in the bowl <span class="gmeta">1:42, shown at 6×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/real_bowl_blue.mp4" poster="media/gallery/real_bowl_blue.jpg" muted loop playsinline preload="none" aria-label="Put the blue block in the bowl"></video></div>
+      <figcaption><span class="gtag">Real robot</span> Put the blue block in the bowl <span class="gmeta">1:01, shown at 4×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/real_bowl_wood.mp4" poster="media/gallery/real_bowl_wood.jpg" muted loop playsinline preload="none" aria-label="Put the wooden block in the bowl"></video></div>
+      <figcaption><span class="gtag">Real robot</span> Put the wooden block in the bowl <span class="gmeta">0:56, shown at 3×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/rd_fold.mp4" poster="media/gallery/rd_fold.jpg" muted loop playsinline preload="none" aria-label="Fold the clothes neatly."></video></div>
+      <figcaption><span class="gtag">RoboDojo</span> Fold the clothes neatly. <span class="gmeta">head camera</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/rd_pour.mp4" poster="media/gallery/rd_pour.jpg" muted loop playsinline preload="none" aria-label="Pour the liquid from the bottle into the cup."></video></div>
+      <figcaption><span class="gtag">RoboDojo</span> Pour the liquid from the bottle into the cup. <span class="gmeta">head camera</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/rd_pickup_headphones.mp4" poster="media/gallery/rd_pickup_headphones.jpg" muted loop playsinline preload="none" aria-label="Pick up the brown headphones by 10 cm."></video></div>
+      <figcaption><span class="gtag">RoboDojo</span> Pick up the brown headphones by 10 cm. <span class="gmeta">head camera, 0.67×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/rd_pickup_scissors.mp4" poster="media/gallery/rd_pickup_scissors.jpg" muted loop playsinline preload="none" aria-label="Pick up the mint green scissors by 10 cm."></video></div>
+      <figcaption><span class="gtag">RoboDojo</span> Pick up the mint green scissors by 10 cm. <span class="gmeta">head camera, 0.5×</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/lb_cf.mp4" poster="media/gallery/lb_cf.jpg" muted loop playsinline preload="none" aria-label="Put the chocolate pudding on the plate."></video></div>
+      <figcaption><span class="gtag">LIBERO-CF</span> Put the chocolate pudding on the plate. <span class="gmeta">agent view</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/lb_gap.mp4" poster="media/gallery/lb_gap.jpg" muted loop playsinline preload="none" aria-label="Pick up the black bowl between the plate and the ramekin and place it on the stove."></video></div>
+      <figcaption><span class="gtag">LangGap</span> Pick up the black bowl between the plate and the ramekin and place it on the stove. <span class="gmeta">agent view</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/lb_ood.mp4" poster="media/gallery/lb_ood.jpg" muted loop playsinline preload="none" aria-label="Put the bowl next to the plate on the stove."></video></div>
+      <figcaption><span class="gtag">LIBERO-OOD</span> Put the bowl next to the plate on the stove. <span class="gmeta">agent view</span></figcaption>
+    </figure>
+    <figure class="gtile">
+      <div class="frame"><video data-auto src="media/gallery/droid_moved.mp4" poster="media/gallery/droid_moved.jpg" muted loop playsinline preload="none" aria-label="Put the can in the mug, with the mug moved 8 cm."></video></div>
+      <figcaption><span class="gtag">DROID sim</span> Put the can in the mug, with the mug moved 8 cm. <span class="gmeta">π0.5-DROID + encoder</span></figcaption>
+    </figure>
   </div>
 </section>
 
