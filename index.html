@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COMPASS</title>
+<meta name="description" content="COMPASS: SceneCode written by a frozen reasoner steers a frozen π0.5.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a id="top"></a>
+
+<header class="masthead">
+  <div class="container bar">
+    <a class="logo" href="#top">COMPASS</a>
+    <nav aria-label="Sections">
+      <a class="navlink" href="#abstract">Abstract</a>
+      <a class="navlink" href="#method">Method</a>
+      <a class="navlink" href="#results">Results</a>
+      <a class="navlink opt" href="#tasks">Real robot</a>
+      <a class="navlink opt" href="#more">More</a>
+      <a class="navlink opt" href="#programs">Programs</a>
+      <a class="navlink opt" href="#cite">Cite</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================ lockup ============================ -->
+<div class="container grid">
+  <div class="mid hero">
+    <h1 class="title"><span class="wm">COMPASS</span><span class="tsub">: SceneCode Written by a Frozen Reasoner Steers a Frozen &pi;0.5</span></h1>
+    <p class="authors">Anonymous Authors</p>
+    <p class="hero-lead">A frozen reasoner writes a typed program (SceneCode); a 3.8M-parameter encoder turns it into one residual vector that steers a frozen &pi;0.5 &mdash; no weights of either model change.</p>
+    <p class="actions">
+      <a class="btn btn-solid soon" href="#" aria-disabled="true" title="Coming soon">Paper <span class="soon-tag">coming soon</span></a>
+      <a class="btn soon" href="#" aria-disabled="true" title="Coming soon">Code <span class="soon-tag">coming soon</span></a>
+      <a class="btn" href="media/compass_demo.mp4">Video</a>
+      <a class="btn" href="#cite">BibTeX</a>
+    </p>
+  </div>
+</div>
+
+<!-- ============================ highlights ============================ -->
+<section id="highlights" class="container grid">
+  <figure class="wide demo">
+    <div class="frame ar-169">
+      <video src="media/compass_demo.mp4" poster="media/demo_poster.jpg" controls muted playsinline preload="metadata" aria-label="COMPASS overview video"></video>
+    </div>
+    <figcaption>Overview video.</figcaption>
+  </figure>
+  <figure class="wide teaser">
+    <div class="frame"><img src="media/teaser_wood_bowl.jpg" alt="Six keyframes of COMPASS putting the wooden block in the bowl on a real Franka Panda, 0:56" loading="lazy"></div>
+    <figcaption>COMPASS on a real Franka Panda: &ldquo;put the wooden block in the bowl&rdquo;.</figcaption>
+  </figure>
+  <div class="wide highlights">
+    <figure>
+      <div class="frame ar-43"><video data-auto src="media/clip_cups2_compass.mp4" autoplay muted loop playsinline preload="metadata" aria-label="COMPASS stacking two orange cups into a green cup"></video></div>
+      <span class="t">Stack cups to a reference</span>
+      <span class="cap">Green at the bottom, two oranges inside.</span>
+    </figure>
+    <figure>
+      <div class="frame ar-43"><video data-auto src="media/clip_cups1_compass.mp4" autoplay muted loop playsinline preload="metadata" aria-label="COMPASS stacking orange, orange, green cups"></video></div>
+      <span class="t">Stack cups to a reference</span>
+      <span class="cap">Orange, orange, green on top.</span>
+    </figure>
+    <figure>
+      <div class="frame ar-43"><video data-auto src="media/clip_studs12_compass.mp4" autoplay muted loop playsinline preload="metadata" aria-label="COMPASS placing blocks totalling 12 studs in the bowl"></video></div>
+      <span class="t">Count to 12 studs</span>
+      <span class="cap">Blocks whose studs sum to the number on the paper.</span>
+    </figure>
+    <figure>
+      <div class="frame ar-43"><video data-auto src="media/clip_bowl_blue_compass.mp4" autoplay muted loop playsinline preload="metadata" aria-label="COMPASS putting the blue block in the bowl"></video></div>
+      <span class="t">Block in the bowl</span>
+      <span class="cap">Blue block, one of three targets.</span>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ abstract ============================ -->
+<section id="abstract" class="container grid">
+  <div class="rail shead">
+    <h2>Abstract</h2>
+  </div>
+  <div class="rail prose">
+    <p>Vision-language-action (VLA) policies such as &pi;0.5 execute familiar skills reliably but miss their targets when an instruction recombines those skills in a new way, while frontier reasoners can state where things should go yet cannot move a robot. We ask whether the reasoner&rsquo;s knowledge can be delivered to the policy without changing the weights of either model. COMPASS has a frozen reasoner (Sol, GPT-6.1 Sol) write SceneCode, a typed program of entities, end-effector goal poses, temporal constraints, and checks it expects to pass, which serves as the bridge between the two systems: a 3.8M-parameter encoder maps the active goal of the program, relative to the end effector, to a vector that is added to the language-token residual stream of frozen &pi;0.5 (layer 10; layer 6 on RoboDojo). A control channel corrects the policy online, as the expert does in DAgger: positions are re-measured every chunk, and at every review Sol rewrites the program and states for each step whether &pi;0.5 acts alone, is steered by the encoder, or is replaced by precise execution; the gripper is released only once Sol confirms arrival. On held-out RoboDojo tasks, the program reduces the median open-loop approach error of the end effector from 20.9 cm to 3.36 cm, while a shuffled program leaves it at 25.7 cm. On all 42 RoboDojo simulation tasks under the official scoring, COMPASS scores 27.6 against 11.4 for the official &pi;0.5 entry and is higher in every dimension. On five LIBERO benchmarks whose instructions rebind skills to new targets, COMPASS raises &pi;0.5&rsquo;s success on every one (LIBERO-OOD 84.3% vs. 37.8%, LangGap 61.5% vs. 25.2%), whereas an instruction rewritten by the same reasoner stays within 4 points of &pi;0.5. On DROID data the encoder halves the error to a shifted target (8.86 to 4.55 cm), and in simulated DROID scenes with a moved target, releasing the gripper on confirmed arrival lifts success from 0&ndash;35% to 80&ndash;100% on all three tasks in the best check configuration, where frozen &pi;0.5 reaches 0&ndash;10%. On a real Franka Panda, COMPASS completes 10 of 16 trials over four tasks, where &pi;0.5, a reasoner-rewritten instruction, and COMPASS without the encoder complete none of 19. Removing the encoder costs 35&ndash;36 points of success.</p>
+  </div>
+</section>
+
+<!-- ============================ method ============================ -->
+<section id="method" class="container grid">
+  <div class="rail shead">
+    <h2>Method</h2>
+    <p class="lead">A frozen reasoner plans in SceneCode; a small encoder carries the active goal into the frozen policy; a control channel corrects it online.</p>
+  </div>
+  <figure class="wide">
+    <div class="frame"><img src="media/method_scenecode.jpg" alt="SceneCode written by the reasoner for a cup-stacking scene: entities point at image pixels, goals, order and expected checks" loading="lazy"></div>
+    <figcaption>Write and ground: the reasoner names entities in the first frame and writes goals, their order and the checks it expects to pass.</figcaption>
+  </figure>
+  <figure class="wide" style="margin-top:var(--gap)">
+    <div class="frame"><img src="media/method_encoder.jpg" alt="Encoder: subgoal offset, hand position, joints, gripper, phase and the mean image token pass through a three-layer tanh MLP to a 2048-d vector added to the language tokens after layer 10 of frozen pi0.5" loading="lazy"></div>
+    <figcaption>Steer: a 3.75M-parameter MLP maps the active subgoal, robot state and &pi;0.5&rsquo;s image features to one vector added to the language tokens; the action expert reads it through the later layers.</figcaption>
+  </figure>
+  <ol class="wide steps" style="margin-top:var(--gap)">
+    <li><b>Write</b>Sol, the frozen reasoner, reads the first frame and the instruction and writes SceneCode: entities (pointing at image pixels), goals (an entity plus an offset in cm), their order, and the checks it expects to pass.</li>
+    <li><b>Ground</b>SAM3 + depth turn entities into 3D anchors; every action chunk the controller turns the active goal into a subgoal at most 10 cm from the hand.</li>
+    <li><b>Steer</b>An MLP encoder (3.8M parameters) maps the subgoal, the robot state and &pi;0.5&rsquo;s visual features to one vector added to the language tokens at layer 10 of the &pi;0.5 backbone (layer 6 on RoboDojo); the action expert reads it through the K/V of later layers. Only the encoder is trained.</li>
+    <li><b>Correct</b>A control channel acts like the DAgger expert: positions are re-measured every chunk; Sol periodically reviews and rewrites the program, stating for each step whether &pi;0.5 acts alone, is steered by the encoder, or is replaced by precise execution; the gripper opens only after Sol confirms arrival.</li>
+  </ol>
+  <div class="rail prose" style="margin-top:3rem">
+    <h3 style="margin-top:0">Baselines</h3>
+  </div>
+  <ul class="rail baselines" style="margin-top:1rem">
+    <li><b>COMPASS w/o encoder</b><span>Same program, checks and rewrites; the policy receives only a per-goal language prompt.</span></li>
+    <li><b>&pi;0.5</b><span>The policy alone, given the instruction.</span></li>
+    <li><b>Sol rewrite + &pi;0.5</b><span>The policy given an instruction rewritten by the same reasoner.</span></li>
+    <li><b>Fable agent</b><span>Fable 5.2 drives the arm directly with move and gripper actions; no policy. Real robot only.</span></li>
+  </ul>
+  <div class="rail prose" style="margin-top:2rem">
+    <p class="small muted"><strong style="color:var(--ink);font-weight:500">Real-robot setup.</strong> Franka Panda with a Robotiq 2F-85 gripper; an external ZED 2i camera and a wrist-mounted ZED Mini.</p>
+  </div>
+</section>
+
+<!-- ============================ results ============================ -->
+<section id="results" class="container grid">
+  <div class="rail shead">
+    <h2>Results</h2>
+    <p class="lead">RoboDojo and LIBERO in simulation, then a real Franka Panda.</p>
+  </div>
+  <div class="mid">
+
+    <div class="rblock">
+      <h3 class="rh">RoboDojo, all 42 tasks, official scoring</h3>
+      <div class="table-wrap">
+        <table class="rtable">
+          <thead><tr><th scope="col">Method</th><th scope="col" class="num">Gen.</th><th scope="col" class="num">Prec.</th><th scope="col" class="num">Long</th><th scope="col" class="num">Mem.</th><th scope="col" class="num">Open</th><th scope="col" class="num">All</th></tr></thead>
+          <tbody>
+            <tr class="hi"><th scope="row">COMPASS</th><td class="num">23.9</td><td class="num">27.7</td><td class="num">36.7</td><td class="num">25.6</td><td class="num">24.2</td><td class="num">27.6</td></tr>
+            <tr><th scope="row">&pi;0.5 <span class="muted">(official)</span></th><td class="num">13.37</td><td class="num">12.40</td><td class="num">23.54</td><td class="num">5.78</td><td class="num">1.98</td><td class="num">11.41</td></tr>
+            <tr><th scope="row">Hy-Embodied-0.5-VLA <span class="muted">(official)</span></th><td class="num">11.77</td><td class="num">13.81</td><td class="num">25.74</td><td class="num">13.37</td><td class="num">0.65</td><td class="num">13.07</td></tr>
+            <tr class="sep"><td colspan="7">Agent reference, not a policy</td></tr>
+            <tr class="ref"><th scope="row">Auriga, GPT-6 Astra agent <span>(official)</span></th><td class="num">52.90</td><td class="num">46.30</td><td class="num">62.10</td><td class="num">93.40</td><td class="num">65.40</td><td class="num">64.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rblock">
+      <h3 class="rh">LIBERO generalization benchmarks, success %</h3>
+      <div class="table-wrap">
+        <table class="rtable">
+          <thead><tr><th scope="col">Method</th><th scope="col" class="num">OOD</th><th scope="col" class="num">CF</th><th scope="col" class="num">LangGap</th><th scope="col" class="num">PRO Pos</th><th scope="col" class="num">PRO Task</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">&pi;0.5</th><td class="num">37.8</td><td class="num">16.0</td><td class="num">25.2</td><td class="num">28.0</td><td class="num">25.8</td></tr>
+            <tr><th scope="row">Sol rewrite + &pi;0.5</th><td class="num">40.9</td><td class="num">13.7</td><td class="num">24.4</td><td class="num">28.2</td><td class="num">23.0</td></tr>
+            <tr class="hi"><th scope="row">COMPASS</th><td class="num">84.3</td><td class="num">56.3</td><td class="num">61.5</td><td class="num">44.7</td><td class="num">44.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rgrid">
+      <div class="rblock">
+        <h3 class="rh">RoboDojo GPT-as-Policy, 50 public cases</h3>
+        <div class="table-wrap">
+          <table class="rtable rtable-s">
+            <thead><tr><th scope="col">Method</th><th scope="col" class="num">Score</th><th scope="col" class="num">Success</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">&pi;0.5 <span class="muted">(our run)</span></th><td class="num">26.90</td><td class="num">16%</td></tr>
+              <tr class="hi"><th scope="row">COMPASS</th><td class="num">38.30</td><td class="num">28%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="rblock chart chart-s" role="figure" aria-labelledby="err-title">
+        <h3 class="rh" id="err-title">Open-loop approach error, held-out RoboDojo tasks</h3>
+        <div class="bars">
+<div class="bgroup">
+<div class="brow" title="No program &middot; 20.9 cm"><span class="lbl">No program</span><span class="track"><span class="bfill b" style="width:calc(0.6967 * (100% - 7.5rem))"></span><span class="val">20.9 cm</span></span></div>
+<div class="brow" title="COMPASS &middot; 3.36 cm"><span class="lbl">COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.1120 * (100% - 7.5rem))"></span><span class="val">3.36 cm</span></span></div>
+<div class="brow" title="Shuffled program &middot; 25.7 cm"><span class="lbl">Shuffled program</span><span class="track"><span class="bfill b" style="width:calc(0.8567 * (100% - 7.5rem))"></span><span class="val">25.7 cm</span></span></div>
+</div>
+        </div>
+        <div class="axis" aria-hidden="true"><span></span><div class="ticks"><span style="left:calc(0.0000 * (100% - 7.5rem))">0 cm</span><span style="left:calc(0.3333 * (100% - 7.5rem))">10 cm</span><span style="left:calc(0.6667 * (100% - 7.5rem))">20 cm</span><span style="left:calc(1.0000 * (100% - 7.5rem))">30 cm</span></div></div>
+        <p class="cap" style="margin-top:.75rem">Median end-effector approach error. Lower is better.</p>
+      </div>
+    </div>
+
+    <div class="rblock" id="sim-videos">
+      <h3 class="rh">Simulation rollouts</h3>
+      <p class="cap">Same task and seed for every arm; success from the benchmark&rsquo;s own scorer. Single fresh runs with the final configuration, not selected from the paper&rsquo;s evaluation runs.</p>
+      <figure style="margin-top:1rem">
+        <div class="frame ar-169"><video data-auto src="media/site_sim_robodojo.mp4" muted loop playsinline controls preload="metadata" aria-label="RoboDojo: pi0.5 versus COMPASS on pour liquid, fold clothes and general pickup"></video></div>
+        <figcaption>RoboDojo, head camera: &pi;0.5 (left) and COMPASS (right).</figcaption>
+      </figure>
+      <figure style="margin-top:1.5rem">
+        <div class="frame ar-169"><video data-auto src="media/site_sim_libero.mp4" muted loop playsinline controls preload="metadata" aria-label="LIBERO: pi0.5, reasoner rewrite and COMPASS on CF, LangGap and OOD episodes"></video></div>
+        <figcaption>LIBERO-CF, LangGap and LIBERO-OOD: &pi;0.5, a reasoner-rewritten instruction, and COMPASS.</figcaption>
+      </figure>
+      <figure style="margin-top:1.5rem">
+        <div class="frame ar-169"><video data-auto src="media/site_sim_ctrl.mp4" muted loop playsinline controls preload="metadata" aria-label="DROID moved target with and without the encoder, and a shuffled program on LIBERO-CF"></video></div>
+        <figcaption>Controls: DROID with the target moved 8 cm (single episode; the paper reports 20-episode rates), and a shuffled program on LIBERO-CF.</figcaption>
+      </figure>
+    </div>
+
+    <div class="rblock" id="real">
+      <h3 class="rh">Real robot</h3>
+      <p class="headline">COMPASS completes 10 of 16 trials over four tasks; &pi;0.5, Sol rewrite + &pi;0.5 and COMPASS w/o encoder complete none of 19.</p>
+      <p class="cap reasoner">Reasoner: GPT-6.1 Sol (session 1), Claude Fable 5.2 (session 2).</p>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr><th scope="col">Task</th><th scope="col" class="num">COMPASS</th><th scope="col" class="num">w/o encoder</th><th scope="col" class="num">&pi;0.5</th><th scope="col" class="num">Sol rewrite</th><th scope="col" class="num">Fable agent</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><a class="a-quiet" href="#task-bowl">Block in bowl</a> &middot; red</th><td class="num best">3/6</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num">1/1</td></tr>
+            <tr><th scope="row"><a class="a-quiet" href="#task-bowl">Block in bowl</a> &middot; blue</th><td class="num best">2/2</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/2</td><td class="num">1/1</td></tr>
+            <tr><th scope="row"><a class="a-quiet" href="#task-bowl">Block in bowl</a> &middot; wooden</th><td class="num best">2/5</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num">1/1</td></tr>
+            <tr><th scope="row"><a class="a-quiet" href="#task-cups1">Stack cups 1</a></th><td class="num best">1/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td></tr>
+            <tr><th scope="row"><a class="a-quiet" href="#task-cups2">Stack cups 2</a></th><td class="num best">1/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/2</td></tr>
+            <tr><th scope="row"><a class="a-quiet" href="#task-studs">12 studs</a></th><td class="num best">1/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num">2/3</td></tr>
+            <tr class="total"><th scope="row">Total</th><td class="num best">10/16</td><td class="num zero">0/6</td><td class="num zero">0/6</td><td class="num zero">0/7</td><td class="num">5/9</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap tnote">Successes / trials. Block in bowl, red: COMPASS 2/5 in session 1 and 1/1 in session 2. In the bowl task the Fable agent gets no object coordinates, only a depth &ldquo;point&rdquo; tool. See <a class="a-quiet" href="#notes" style="text-decoration:underline">notes on the experiments</a>.</p>
+    </div>
+
+    <div class="chart" role="figure" aria-labelledby="chart-title">
+      <div class="chart-head">
+        <h3 id="chart-title">Completion time, successful real-robot trials</h3>
+        <div class="legend" aria-hidden="true"><span><i class="sw sw-a"></i>COMPASS</span><span><i class="sw sw-b"></i>Fable agent</span></div>
+      </div>
+      <div class="bars">
+<div class="bgroup"><h4>Block in bowl</h4>
+<div class="brow" title="Block in bowl &middot; Red &middot; COMPASS &middot; 1:42"><span class="lbl">Red &middot; COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.3400 * (100% - 7.5rem))"></span><span class="val">1:42</span></span></div>
+<div class="brow" title="Block in bowl &middot; Red &middot; Agent &middot; 1:54"><span class="lbl">Red &middot; Agent</span><span class="track"><span class="bfill b" style="width:calc(0.3800 * (100% - 7.5rem))"></span><span class="val">1:54 &middot; 15 actions</span></span></div>
+<div class="brow" title="Block in bowl &middot; Blue &middot; COMPASS &middot; 1:01"><span class="lbl">Blue &middot; COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.2033 * (100% - 7.5rem))"></span><span class="val">1:01</span></span></div>
+<div class="brow" title="Block in bowl &middot; Blue &middot; Agent &middot; 4:44"><span class="lbl">Blue &middot; Agent</span><span class="track"><span class="bfill b" style="width:calc(0.9467 * (100% - 7.5rem))"></span><span class="val">4:44 &middot; 28 actions</span></span></div>
+<div class="brow" title="Block in bowl &middot; Wooden &middot; COMPASS &middot; 0:56"><span class="lbl">Wooden &middot; COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.1867 * (100% - 7.5rem))"></span><span class="val">0:56</span></span></div>
+<div class="brow" title="Block in bowl &middot; Wooden &middot; Agent &middot; 0:58"><span class="lbl">Wooden &middot; Agent</span><span class="track"><span class="bfill b" style="width:calc(0.1933 * (100% - 7.5rem))"></span><span class="val">0:58 &middot; 10 actions</span></span></div>
+</div>
+<div class="bgroup"><h4>Stack cups 1</h4>
+<div class="brow" title="Stack cups 1 &middot; Trial &middot; COMPASS &middot; 2:05"><span class="lbl">Trial &middot; COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.4167 * (100% - 7.5rem))"></span><span class="val">2:05</span></span></div>
+</div>
+<div class="bgroup"><h4>Stack cups 2</h4>
+<div class="brow" title="Stack cups 2 &middot; Trial &middot; COMPASS &middot; 2:08"><span class="lbl">Trial &middot; COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.4267 * (100% - 7.5rem))"></span><span class="val">2:08</span></span></div>
+</div>
+<div class="bgroup"><h4>12 studs</h4>
+<div class="brow" title="12 studs &middot; Trial &middot; COMPASS &middot; 1:58"><span class="lbl">Trial &middot; COMPASS</span><span class="track"><span class="bfill" style="width:calc(0.3933 * (100% - 7.5rem))"></span><span class="val">1:58</span></span></div>
+<div class="brow" title="12 studs &middot; Trial A &middot; Agent &middot; 2:54"><span class="lbl">Trial A &middot; Agent</span><span class="track"><span class="bfill b" style="width:calc(0.5800 * (100% - 7.5rem))"></span><span class="val">2:54</span></span></div>
+<div class="brow" title="12 studs &middot; Trial B &middot; Agent &middot; 2:33"><span class="lbl">Trial B &middot; Agent</span><span class="track"><span class="bfill b" style="width:calc(0.5100 * (100% - 7.5rem))"></span><span class="val">2:33</span></span></div>
+</div>
+      </div>
+      <div class="axis" aria-hidden="true"><span></span><div class="ticks"><span style="left:calc(0.0000 * (100% - 7.5rem))">0:00</span><span style="left:calc(0.2000 * (100% - 7.5rem))">1:00</span><span style="left:calc(0.4000 * (100% - 7.5rem))">2:00</span><span style="left:calc(0.6000 * (100% - 7.5rem))">3:00</span><span style="left:calc(0.8000 * (100% - 7.5rem))">4:00</span><span style="left:calc(1.0000 * (100% - 7.5rem))">5:00</span></div></div>
+      <p class="cap" style="margin-top:1rem">Wall-clock time (m:ss). Action counts are the Fable agent&rsquo;s move/gripper actions. Failed trials are not shown.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ tasks ============================ -->
+<section id="tasks" class="container grid">
+  <div class="rail shead">
+    <h2>Real-robot tasks</h2>
+    <p class="lead">Each comparison video shows COMPASS next to the baselines on the same task.</p>
+  </div>
+  <figure class="wide" style="margin-bottom:var(--gap)">
+    <div class="frame"><img src="media/realrobot_main.jpg" alt="Keyframes of COMPASS on the four real-robot tasks, one row per task, with the reference image or scene at the left" loading="lazy"></div>
+    <figcaption>One successful COMPASS trial per task (front camera), with the reference image or scene the instruction refers to.</figcaption>
+  </figure>
+  <div class="wide">
+
+    <article class="task" id="task-bowl">
+      <div class="task-head"><h3><span class="idx">01</span>Put the block in the bowl</h3></div>
+      <p class="instr">Instruction: <q>put the {red, blue, wooden} block in the bowl</q></p>
+      <ul class="chips">
+        <li class="chip">COMPASS <b>red 3/6 &middot; blue 2/2 &middot; wooden 2/5</b></li><li class="chip z">w/o encoder 0/3</li><li class="chip z">&pi;0.5 0/3</li><li class="chip z">Sol rewrite 0/4</li><li class="chip">Fable agent <b>3/3</b></li>
+      </ul>
+      <div class="task-body">
+        <figure>
+          <div class="frame ar-169"><video data-auto src="media/cmp_bowl.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, block in the bowl"></video></div>
+          <figcaption>COMPASS times: red 1:42, blue 1:01, wooden 0:56. Fable agent: red 1:54 (15 actions), blue 4:44 (28), wooden 0:58 (10). The agent gets no object coordinates, only a depth &ldquo;point&rdquo; tool.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="task" id="task-cups1">
+      <div class="task-head"><h3><span class="idx">02</span>Stack cups to match a reference: orange, orange, green on top</h3></div>
+      <p class="instr">Instruction: <q>arrange the cups so that the scene looks like the reference image</q></p>
+      <ul class="chips">
+        <li class="chip">COMPASS <b>1/1</b> &middot; 2:05</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Sol rewrite 0/1</li><li class="chip z">Fable agent 0/1 &middot; 40 actions, 10:18</li>
+      </ul>
+      <div class="task-body has-ref">
+        <figure>
+          <div class="frame ar-169"><video data-auto src="media/cmp_cups1.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 1"></video></div>
+          <figcaption>Comparison on the same scene.</figcaption>
+        </figure>
+        <figure class="side">
+          <div class="frame"><img src="media/cups1_reference.png" alt="Reference image: orange, orange, green cups stacked" loading="lazy"></div>
+          <figcaption>Reference image given with the instruction.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="task" id="task-cups2">
+      <div class="task-head"><h3><span class="idx">03</span>Stack cups to match a reference: green at the bottom, two oranges inside</h3></div>
+      <p class="instr">Instruction: <q>arrange the cups so that the scene looks like the reference image</q></p>
+      <ul class="chips">
+        <li class="chip">COMPASS <b>1/1</b> &middot; 2:08</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Sol rewrite 0/1</li><li class="chip z">Fable agent 0/2</li>
+      </ul>
+      <div class="task-body has-ref">
+        <figure>
+          <div class="frame ar-169"><video data-auto src="media/cmp_cups2.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 2"></video></div>
+          <figcaption>Comparison on the same scene.</figcaption>
+        </figure>
+        <figure class="side">
+          <div class="frame"><img src="media/cups2_reference.png" alt="Reference image: green cup with two orange cups inside" loading="lazy"></div>
+          <figcaption>Reference image given with the instruction.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="task" id="task-studs">
+      <div class="task-head"><h3><span class="idx">04</span>Put blocks in the bowl totalling 12 studs</h3></div>
+      <p class="instr">Put blocks into the bowl so that the total number of studs equals the number written on the paper (12).</p>
+      <ul class="chips">
+        <li class="chip">COMPASS <b>1/1</b> &middot; 1:58</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Sol rewrite 0/1</li><li class="chip">Fable agent <b>2/3</b> &middot; 2:54, 2:33</li>
+      </ul>
+      <div class="task-body has-ref">
+        <figure>
+          <div class="frame ar-169"><video data-auto src="media/cmp_studs12.mp4" muted loop playsinline controls preload="metadata" aria-label="Comparison video, 12 studs"></video></div>
+          <figcaption>Comparison on the same scene. <a class="a-quiet" href="#programs" style="text-decoration:underline">See a program rewrite</a>.</figcaption>
+        </figure>
+        <figure class="side">
+          <div class="frame"><img src="media/studs12_scene.png" alt="Scene: blocks, a bowl and a paper with the number 12" loading="lazy"></div>
+          <figcaption>The scene, with the target number on the paper.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <div id="notes" class="notes-wrap">
+      <h3>Notes on the experiments</h3>
+      <ul class="notes">
+        <li><span class="n">1</span><span>In the cup tasks, the rim grasp and the cup insertion are scripted geometric primitives. &pi;0.5, steered by the encoder, first brings the hand over the cup; the primitive runs only if the hand ends within 4.5&nbsp;cm of the target.</span></li>
+        <li><span class="n">2</span><span>Fable-agent conditions differ by task. In the bowl task it gets no object coordinates, only a depth &ldquo;point&rdquo; tool.</span></li>
+        <li><span class="n">3</span><span>The cup and stud tasks needed several debugging iterations before the reported trials.</span></li>
+        <li><span class="n">4</span><span>Block in bowl, red: COMPASS was run in session 1 (2/5) and session 2 (1/1). Session 1 is the first bowl batch; session 2 is everything else.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ more real-robot ============================ -->
+<section id="more" class="container grid">
+  <div class="rail shead">
+    <h2>More real-robot results</h2>
+    <p class="lead">Final frames, hands of the operator removed.</p>
+  </div>
+  <figure class="wide">
+    <div class="frame"><img src="media/app_bowl_compass_vs_fable.jpg" alt="Block in the bowl, red, blue and wooden: COMPASS and the Fable agent both succeed; times 1:42, 1:01, 0:56 versus 1:54, 4:44, 0:58" loading="lazy"></div>
+    <figcaption>Block in the bowl: COMPASS (session 2) and the Fable 5.2 agent, which gets no object coordinates, only a depth &ldquo;point&rdquo; tool.</figcaption>
+  </figure>
+  <figure class="wide" style="margin-top:var(--gap)">
+    <div class="frame"><img src="media/app_failure_contrast.jpg" alt="End of trial for a baseline and for COMPASS on the two cup tasks and the 12-studs task" loading="lazy"></div>
+    <figcaption>Same task, end of trial: a baseline (left) and COMPASS (right).</figcaption>
+  </figure>
+  <figure class="wide" style="margin-top:var(--gap)">
+    <div class="frame"><img src="media/app_studs12_replan.jpg" alt="Keyframes of a 12-studs trial in which the plan changes to green plus white blocks after the black block slips" loading="lazy"></div>
+    <figcaption>Changing the plan mid-task. Development trial, not counted in the results table.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ programs ============================ -->
+<section id="programs" class="container grid">
+  <div class="rail shead">
+    <h2>SceneCode programs</h2>
+    <p class="lead">Programs Sol wrote in real-robot runs, verbatim.</p>
+  </div>
+  <div class="mid">
+    <div class="code-tabs" role="tablist" aria-label="Programs">
+      <button class="btn btn-small" role="tab" id="tab-c1" aria-controls="pane-c1" aria-selected="true">Stack cups 1</button>
+      <button class="btn btn-small" role="tab" id="tab-c2" aria-controls="pane-c2" aria-selected="false" tabindex="-1">Stack cups 2</button>
+      <button class="btn btn-small" role="tab" id="tab-s" aria-controls="pane-s" aria-selected="false" tabindex="-1">12 studs (rewrite)</button>
+    </div>
+    <div id="pane-c1" role="tabpanel" aria-labelledby="tab-c1">
+<div class="codeblock"><div class="code-top"><span>Sol &middot; plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> stack_cups_like_reference:
+ <span class="k">entity</span> orange_cup_left <span class="o">=</span> (<span class="s">"left orange cup"</span>, <span class="c">object</span>)
+ <span class="k">entity</span> orange_cup_right <span class="o">=</span> (<span class="s">"right orange cup"</span>, <span class="c">container</span>)
+ <span class="k">entity</span> green_cup <span class="o">=</span> (<span class="s">"green cup"</span>, <span class="c">object</span>)
+ <span class="k">goal</span> g1 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(orange_cup_left).<span class="f">grasp</span>()
+ <span class="k">goal</span> g2 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(orange_cup_right).<span class="f">release</span>()
+ <span class="k">goal</span> g3 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(green_cup).<span class="f">grasp</span>()
+ <span class="k">goal</span> g4 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(orange_cup_right).<span class="f">release</span>()
+ <span class="k">order</span> g1 <span class="o">&lt;</span> g2 <span class="o">&lt;</span> g3 <span class="o">&lt;</span> g4
+ <span class="k">expect</span> g1: <span class="f">holding</span>(main, orange_cup_left)
+ <span class="k">expect</span> g2: <span class="f">in</span>(orange_cup_left, orange_cup_right)
+ <span class="k">expect</span> g3: <span class="f">holding</span>(main, green_cup)
+ <span class="k">expect</span> g4: <span class="f">in</span>(green_cup, orange_cup_right)</code></pre></div>
+      <p class="cap codecap">Reference: orange, orange, green on top. Each goal is followed by a camera check of its <code>expect</code> condition.</p>
+    </div>
+    <div id="pane-c2" role="tabpanel" aria-labelledby="tab-c2" hidden>
+<div class="codeblock"><div class="code-top"><span>Sol &middot; plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> stack_orange_cups_into_green_cup:
+ <span class="k">entity</span> green_cup <span class="o">=</span> (<span class="s">"green cup"</span>, <span class="c">container</span>)
+ <span class="k">entity</span> orange_cup_near <span class="o">=</span> (<span class="s">"front orange cup"</span>, <span class="c">object</span>)
+ <span class="k">entity</span> orange_cup_far <span class="o">=</span> (<span class="s">"back orange cup"</span>, <span class="c">object</span>)
+ <span class="k">goal</span> g1 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(orange_cup_near).<span class="f">grasp</span>()
+ <span class="k">goal</span> g2 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(green_cup).<span class="f">release</span>()
+ <span class="k">goal</span> g3 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(orange_cup_far).<span class="f">grasp</span>()
+ <span class="k">goal</span> g4 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(green_cup).<span class="f">release</span>()
+ <span class="k">order</span> g1 <span class="o">&lt;</span> g2 <span class="o">&lt;</span> g3 <span class="o">&lt;</span> g4
+ <span class="k">expect</span> g1: <span class="f">holding</span>(main, orange_cup_near)
+ <span class="k">expect</span> g2: <span class="f">in</span>(orange_cup_near, green_cup)
+ <span class="k">expect</span> g3: <span class="f">holding</span>(main, orange_cup_far)
+ <span class="k">expect</span> g4: <span class="f">in</span>(orange_cup_far, green_cup)</code></pre></div>
+      <p class="cap codecap">Reference: green at the bottom, two oranges inside.</p>
+    </div>
+    <div id="pane-s" role="tabpanel" aria-labelledby="tab-s" hidden>
+      <div class="codepair">
+<div class="codeblock"><div class="code-top"><span>Plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> put_blocks_totaling_12_studs_in_bowl:
+ <span class="k">entity</span> green_block <span class="o">=</span> (<span class="s">"green block"</span>, <span class="c">object</span>)
+ <span class="k">entity</span> left_black_block <span class="o">=</span> (<span class="s">"left black block"</span>, <span class="c">object</span>)
+ <span class="k">entity</span> right_black_block <span class="o">=</span> (<span class="s">"right black block"</span>, <span class="c">object</span>)
+ <span class="k">entity</span> bowl <span class="o">=</span> (<span class="s">"red bowl"</span>, <span class="c">container</span>)
+ <span class="k">entity</span> paper <span class="o">=</span> (<span class="s">"white paper"</span>, <span class="c">marker</span>)
+ <span class="k">goal</span> g1 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(green_block).<span class="f">grasp</span>()
+ <span class="k">goal</span> g2 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(bowl).<span class="f">release</span>()
+ <span class="k">goal</span> g3 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(right_black_block).<span class="f">grasp</span>()
+ <span class="k">goal</span> g4 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(bowl).<span class="f">release</span>()
+ <span class="k">goal</span> g5 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(left_black_block).<span class="f">grasp</span>()
+ <span class="k">goal</span> g6 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(bowl).<span class="f">release</span>()
+ <span class="k">order</span> g1 <span class="o">&lt;</span> g2 <span class="o">&lt;</span> g3 <span class="o">&lt;</span> g4 <span class="o">&lt;</span> g5 <span class="o">&lt;</span> g6
+ <span class="k">expect</span> g1: <span class="f">holding</span>(main, green_block)
+ <span class="k">expect</span> g2: <span class="f">in</span>(green_block, bowl)
+ <span class="k">expect</span> g3: <span class="f">holding</span>(main, right_black_block)
+ <span class="k">expect</span> g4: <span class="f">in</span>(right_black_block, bowl)
+ <span class="k">expect</span> g5: <span class="f">holding</span>(main, left_black_block)
+ <span class="k">expect</span> g6: <span class="f">in</span>(left_black_block, bowl)</code></pre></div>
+<div class="codeblock"><div class="code-top"><span>Plan 2 (rewritten)</span><span>SceneCode</span></div><pre><code><span class="k">program</span> put_blocks_totaling_12_studs_in_bowl:
+ <span class="k">entity</span> white_block <span class="o">=</span> (<span class="s">"white block"</span>, <span class="c">object</span>)
+ <span class="k">entity</span> bowl <span class="o">=</span> (<span class="s">"red bowl"</span>, <span class="c">container</span>)
+ <span class="k">entity</span> paper <span class="o">=</span> (<span class="s">"white paper"</span>, <span class="c">marker</span>)
+ <span class="k">goal</span> g1 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(white_block).<span class="f">grasp</span>()
+ <span class="k">goal</span> g2 <span class="o">=</span> <span class="f">arm</span>(main).<span class="f">to</span>(bowl).<span class="f">release</span>()
+ <span class="k">order</span> g1 <span class="o">&lt;</span> g2
+ <span class="k">expect</span> g1: <span class="f">holding</span>(main, white_block)
+ <span class="k">expect</span> g2: <span class="f">in</span>(white_block, bowl)</code></pre></div>
+      </div>
+      <p class="cap codecap">From a development trial (not counted in the results table): the black block failed twice &rarr; Sol rewrote the plan.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ cite ============================ -->
+<section id="cite" class="container grid">
+  <div class="rail shead">
+    <h2>Citation</h2>
+  </div>
+  <div class="mid">
+    <div class="codeblock bib">
+      <div class="code-top"><span>BibTeX</span></div>
+      <button class="btn btn-small" type="button" data-copy="bibtex">Copy</button>
+<pre><code id="bibtex">@article{compass2026,
+  title   = {COMPASS: SceneCode Written by a Frozen Reasoner Steers a Frozen $\pi_{0.5}$},
+  author  = {Anonymous Authors},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="container">
+  <ul class="fnav">
+    <li><a href="#top">Top</a></li>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#real">Real robot</a></li>
+    <li><a href="#tasks">Tasks</a></li>
+    <li><a href="#notes">Notes</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#cite">Citation</a></li>
+  </ul>
+  <div class="fbottom"><span>COMPASS</span><span>Anonymous Authors</span></div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
