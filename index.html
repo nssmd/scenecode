@@ -37,10 +37,9 @@
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="container grid hero-inner">
   <div class="mid hero">
-    <p class="eyebrow">Frozen reasoner &middot; frozen &pi;0.5 &middot; one steering vector</p>
     <h1 class="title"><span class="wm">SceneCode</span><span class="tsub">: A RoboBridge from a Frozen Reasoner to a Frozen &pi;0.5</span></h1>
     <p class="authors">Anonymous Authors</p>
-    <p class="hero-lead">A frozen reasoner writes a typed program (SceneCode); a 3.8M-parameter encoder turns it into one residual vector that steers a frozen &pi;0.5 &mdash; no weights of either model change.</p>
+    <p class="hero-lead">A frozen reasoner writes a short program of goals and checks for the scene. A 3.8M-parameter encoder turns the current goal into one vector that is added inside a frozen &pi;0.5. Neither model is fine-tuned.</p>
     <p class="actions">
       <a class="btn btn-solid soon" href="#" aria-disabled="true" title="Coming soon">Paper <span class="soon-tag">coming soon</span></a>
       <a class="btn" href="https://github.com/nssmd/compass-release" target="_blank" rel="noopener">Code</a>
@@ -113,7 +112,7 @@
 <section id="method" class="container grid">
   <div class="rail shead">
     <h2>Method</h2>
-    <p class="lead">A frozen reasoner plans in SceneCode; a small encoder carries the active goal into the frozen policy; a control channel corrects it online.</p>
+    <p class="lead">The reasoner writes the program, an encoder passes the current goal to the policy, and a control loop checks progress and corrects the policy while it runs.</p>
   </div>
   <figure class="wide">
     <div class="frame"><img src="media/method_scenecode.jpg" alt="SceneCode written by the reasoner for a cup-stacking scene: entities point at image pixels, goals, order and expected checks" loading="lazy"></div>
@@ -124,10 +123,10 @@
     <figcaption>Steer: a 3.75M-parameter MLP maps the active subgoal, robot state and &pi;0.5&rsquo;s image features to one vector added to the language tokens; the action expert reads it through the later layers.</figcaption>
   </figure>
   <ol class="wide steps" style="margin-top:var(--gap)">
-    <li><b>Write</b>Sol, the frozen reasoner, reads the first frame and the instruction and writes SceneCode: entities (pointing at image pixels), goals (an entity plus an offset in cm), their order, and the checks it expects to pass.</li>
-    <li><b>Ground</b>SAM3 + depth turn entities into 3D anchors; every action chunk the controller turns the active goal into a subgoal at most 10 cm from the hand.</li>
-    <li><b>Steer</b>An MLP encoder (3.8M parameters) maps the subgoal, the robot state and &pi;0.5&rsquo;s visual features to one vector added to the language tokens at layer 10 of the &pi;0.5 backbone (layer 6 on RoboDojo); the action expert reads it through the K/V of later layers. Only the encoder is trained.</li>
-    <li><b>Correct</b>A control channel acts like the DAgger expert: positions are re-measured every chunk; Sol periodically reviews and rewrites the program, stating for each step whether &pi;0.5 acts alone, is steered by the encoder, or is replaced by precise execution; the gripper opens only after Sol confirms arrival.</li>
+    <li><b>Write</b>The frozen reasoner looks at the first frame and the instruction and writes a SceneCode program. It names the objects by pointing at pixels, sets each goal as an object plus an offset in cm, orders the goals, and states a check for each one.</li>
+    <li><b>Ground</b>SAM3 and depth give each object a 3D position. For every action chunk, the controller places a subgoal on the way to the current goal, at most 10 cm from the hand.</li>
+    <li><b>Steer</b>A small MLP (3.8M parameters) takes the subgoal, the robot state and &pi;0.5&rsquo;s image features and outputs one vector. The vector is added to the language tokens after layer 10 of &pi;0.5 (layer 6 on RoboDojo), and the action expert reads it from the later layers. Only this MLP is trained.</li>
+    <li><b>Correct</b>Object positions are measured again after every chunk. From time to time the reasoner reviews progress, rewrites the program if needed, and decides for each step whether &pi;0.5 runs alone, runs with the encoder, or is replaced by a precise motion. The gripper opens only after the reasoner confirms the hand has arrived.</li>
   </ol>
   <div class="rail prose" style="margin-top:3rem">
     <h3 style="margin-top:0">Baselines</h3>
@@ -135,7 +134,7 @@
   <ul class="rail baselines" style="margin-top:1rem">
     <li><b>SceneCode w/o encoder</b><span>Same program, checks and rewrites; the policy receives only a per-goal language prompt.</span></li>
     <li><b>&pi;0.5</b><span>The policy alone, given the instruction.</span></li>
-    <li><b>Sol rewrite + &pi;0.5</b><span>The policy given an instruction rewritten by the same reasoner.</span></li>
+    <li><b>Reasoner rewrite + &pi;0.5</b><span>The policy given an instruction rewritten by the same reasoner (Sol in simulation; on the real robot, the reasoner of that session).</span></li>
     <li><b>Fable agent</b><span>Fable 5.2 drives the arm directly with move and gripper actions; no policy. Real robot only.</span></li>
   </ul>
   <div class="rail prose" style="margin-top:2rem">
@@ -210,7 +209,7 @@
 
     <div class="rblock" id="sim-videos">
       <h3 class="rh">Simulation rollouts</h3>
-      <p class="cap">Same task and seed for every arm; success from the benchmark&rsquo;s own scorer. Single fresh runs with the final configuration, not selected from the paper&rsquo;s evaluation runs.</p>
+      <p class="cap">Each row uses the same task and seed for every method. Success is decided by the benchmark&rsquo;s own scorer. These are single new runs with the final configuration, separate from the runs reported in the tables.</p>
       <figure style="margin-top:1rem">
         <div class="frame ar-169"><video data-auto src="media/site_sim_robodojo.mp4" muted loop playsinline controls preload="metadata" aria-label="RoboDojo: pi0.5 versus SceneCode on pour liquid, fold clothes and general pickup"></video></div>
         <figcaption>RoboDojo, head camera: &pi;0.5 (left) and SceneCode (right).</figcaption>
@@ -227,12 +226,12 @@
 
     <div class="rblock" id="real">
       <h3 class="rh">Real robot</h3>
-      <p class="headline">SceneCode completes 10 of 16 trials over four tasks; &pi;0.5, Sol rewrite + &pi;0.5 and SceneCode w/o encoder complete none of 19.</p>
+      <p class="headline">SceneCode completes 10 of 16 trials over four tasks; &pi;0.5, reasoner rewrite + &pi;0.5 and SceneCode w/o encoder complete none of 19.</p>
       <p class="cap reasoner">Reasoner: GPT-6.1 Sol (session 1), Claude Fable 5.2 (session 2).</p>
       <div class="table-wrap">
         <table class="results-table">
           <thead>
-            <tr><th scope="col">Task</th><th scope="col" class="num">SceneCode</th><th scope="col" class="num">w/o encoder</th><th scope="col" class="num">&pi;0.5</th><th scope="col" class="num">Sol rewrite</th><th scope="col" class="num">Fable agent</th></tr>
+            <tr><th scope="col">Task</th><th scope="col" class="num">SceneCode</th><th scope="col" class="num">w/o encoder</th><th scope="col" class="num">&pi;0.5</th><th scope="col" class="num">Reasoner rewrite</th><th scope="col" class="num">Fable agent</th></tr>
           </thead>
           <tbody>
             <tr><th scope="row"><a class="a-quiet" href="#task-bowl">Block in bowl</a> &middot; red</th><td class="num best">3/6</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num">1/1</td></tr>
@@ -242,15 +241,16 @@
             <tr><th scope="row"><a class="a-quiet" href="#task-cups2">Stack cups 2</a></th><td class="num best">1/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/2</td></tr>
             <tr><th scope="row"><a class="a-quiet" href="#task-studs">12 studs</a></th><td class="num best">1/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num zero">0/1</td><td class="num">2/3</td></tr>
             <tr class="total"><th scope="row">Total</th><td class="num best">10/16</td><td class="num zero">0/6</td><td class="num zero">0/6</td><td class="num zero">0/7</td><td class="num">5/9</td></tr>
+            <tr class="mean"><th scope="row">Mean time of successes</th><td class="num">1:38 <span class="muted small">session&nbsp;2</span><br>19:03 <span class="muted small">session&nbsp;1</span></td><td class="num zero">&ndash;</td><td class="num zero">&ndash;</td><td class="num zero">&ndash;</td><td class="num">2:37</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="cap tnote">Successes / trials. Block in bowl, red: SceneCode 2/5 in session 1 and 1/1 in session 2. In the bowl task the Fable agent gets no object coordinates, only a depth &ldquo;point&rdquo; tool. See <a class="a-quiet" href="#notes" style="text-decoration:underline">notes on the experiments</a>.</p>
+      <p class="cap tnote">Successes / trials. Block in bowl, red: SceneCode 2/5 in session 1 and 1/1 in session 2. Mean time is wall-clock time from start to finish over successful trials with a recorded time: SceneCode 6 trials in session 2, 3 in session 1 (12:43, 15:12 and 29:13 with the slower session-1 pipeline; one more session-1 success has no recorded time); Fable agent 5 trials. In the bowl task the Fable agent gets no object coordinates, only a depth &ldquo;point&rdquo; tool. See <a class="a-quiet" href="#notes" style="text-decoration:underline">notes on the experiments</a>.</p>
     </div>
 
     <div class="chart" role="figure" aria-labelledby="chart-title">
       <div class="chart-head">
-        <h3 id="chart-title">Completion time, successful real-robot trials</h3>
+        <h3 id="chart-title">Completion time, successful session-2 trials</h3>
         <div class="legend" aria-hidden="true"><span><i class="sw sw-a"></i>SceneCode</span><span><i class="sw sw-b"></i>Fable agent</span></div>
       </div>
       <div class="bars">
@@ -275,7 +275,7 @@
 </div>
       </div>
       <div class="axis" aria-hidden="true"><span></span><div class="ticks"><span style="left:calc(0.0000 * (100% - 7.5rem))">0:00</span><span style="left:calc(0.2000 * (100% - 7.5rem))">1:00</span><span style="left:calc(0.4000 * (100% - 7.5rem))">2:00</span><span style="left:calc(0.6000 * (100% - 7.5rem))">3:00</span><span style="left:calc(0.8000 * (100% - 7.5rem))">4:00</span><span style="left:calc(1.0000 * (100% - 7.5rem))">5:00</span></div></div>
-      <p class="cap" style="margin-top:1rem">Wall-clock time (m:ss). Action counts are the Fable agent&rsquo;s move/gripper actions. Failed trials are not shown.</p>
+      <p class="cap" style="margin-top:1rem">Wall-clock time (m:ss), session 2 only. Session-1 SceneCode successes (block in bowl) took 12:43&ndash;29:13. Action counts are the Fable agent&rsquo;s move and gripper actions. Failed trials are not shown.</p>
     </div>
   </div>
 </section>
@@ -296,7 +296,7 @@
       <div class="task-head"><h3><span class="idx">01</span>Put the block in the bowl</h3></div>
       <p class="instr">Instruction: <q>put the {red, blue, wooden} block in the bowl</q></p>
       <ul class="chips">
-        <li class="chip">SceneCode <b>red 3/6 &middot; blue 2/2 &middot; wooden 2/5</b></li><li class="chip z">w/o encoder 0/3</li><li class="chip z">&pi;0.5 0/3</li><li class="chip z">Sol rewrite 0/4</li><li class="chip">Fable agent <b>3/3</b></li>
+        <li class="chip">SceneCode <b>red 3/6 &middot; blue 2/2 &middot; wooden 2/5</b></li><li class="chip z">w/o encoder 0/3</li><li class="chip z">&pi;0.5 0/3</li><li class="chip z">Reasoner rewrite 0/4</li><li class="chip">Fable agent <b>3/3</b></li>
       </ul>
       <div class="task-body">
         <figure>
@@ -310,7 +310,7 @@
       <div class="task-head"><h3><span class="idx">02</span>Stack cups to match a reference: orange, orange, green on top</h3></div>
       <p class="instr">Instruction: <q>arrange the cups so that the scene looks like the reference image</q></p>
       <ul class="chips">
-        <li class="chip">SceneCode <b>1/1</b> &middot; 2:05</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Sol rewrite 0/1</li><li class="chip z">Fable agent 0/1 &middot; 40 actions, 10:18</li>
+        <li class="chip">SceneCode <b>1/1</b> &middot; 2:05</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Reasoner rewrite 0/1</li><li class="chip z">Fable agent 0/1 &middot; 40 actions, 10:18</li>
       </ul>
       <div class="task-body has-ref">
         <figure>
@@ -328,7 +328,7 @@
       <div class="task-head"><h3><span class="idx">03</span>Stack cups to match a reference: green at the bottom, two oranges inside</h3></div>
       <p class="instr">Instruction: <q>arrange the cups so that the scene looks like the reference image</q></p>
       <ul class="chips">
-        <li class="chip">SceneCode <b>1/1</b> &middot; 2:08</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Sol rewrite 0/1</li><li class="chip z">Fable agent 0/2</li>
+        <li class="chip">SceneCode <b>1/1</b> &middot; 2:08</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Reasoner rewrite 0/1</li><li class="chip z">Fable agent 0/2</li>
       </ul>
       <div class="task-body has-ref">
         <figure>
@@ -346,7 +346,7 @@
       <div class="task-head"><h3><span class="idx">04</span>Put blocks in the bowl totalling 12 studs</h3></div>
       <p class="instr">Put blocks into the bowl so that the total number of studs equals the number written on the paper (12).</p>
       <ul class="chips">
-        <li class="chip">SceneCode <b>1/1</b> &middot; 1:58</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Sol rewrite 0/1</li><li class="chip">Fable agent <b>2/3</b> &middot; 2:54, 2:33</li>
+        <li class="chip">SceneCode <b>1/1</b> &middot; 1:58</li><li class="chip z">w/o encoder 0/1</li><li class="chip z">&pi;0.5 0/1</li><li class="chip z">Reasoner rewrite 0/1</li><li class="chip">Fable agent <b>2/3</b> &middot; 2:54, 2:33</li>
       </ul>
       <div class="task-body has-ref">
         <figure>
@@ -396,7 +396,7 @@
 <section id="programs" class="container grid">
   <div class="rail shead">
     <h2>SceneCode programs</h2>
-    <p class="lead">Programs Sol wrote in real-robot runs, verbatim.</p>
+    <p class="lead">Programs the reasoner (Claude Fable 5.2, session 2) wrote in real-robot runs, verbatim.</p>
   </div>
   <div class="mid">
     <div class="code-tabs" role="tablist" aria-label="Programs">
@@ -405,7 +405,7 @@
       <button class="btn btn-small" role="tab" id="tab-s" aria-controls="pane-s" aria-selected="false" tabindex="-1">12 studs (rewrite)</button>
     </div>
     <div id="pane-c1" role="tabpanel" aria-labelledby="tab-c1">
-<div class="codeblock"><div class="code-top"><span>Sol &middot; plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> stack_cups_like_reference:
+<div class="codeblock"><div class="code-top"><span>Fable 5.2 &middot; plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> stack_cups_like_reference:
  <span class="k">entity</span> orange_cup_left <span class="o">=</span> (<span class="s">"left orange cup"</span>, <span class="c">object</span>)
  <span class="k">entity</span> orange_cup_right <span class="o">=</span> (<span class="s">"right orange cup"</span>, <span class="c">container</span>)
  <span class="k">entity</span> green_cup <span class="o">=</span> (<span class="s">"green cup"</span>, <span class="c">object</span>)
@@ -421,7 +421,7 @@
       <p class="cap codecap">Reference: orange, orange, green on top. Each goal is followed by a camera check of its <code>expect</code> condition.</p>
     </div>
     <div id="pane-c2" role="tabpanel" aria-labelledby="tab-c2" hidden>
-<div class="codeblock"><div class="code-top"><span>Sol &middot; plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> stack_orange_cups_into_green_cup:
+<div class="codeblock"><div class="code-top"><span>Fable 5.2 &middot; plan 1</span><span>SceneCode</span></div><pre><code><span class="k">program</span> stack_orange_cups_into_green_cup:
  <span class="k">entity</span> green_cup <span class="o">=</span> (<span class="s">"green cup"</span>, <span class="c">container</span>)
  <span class="k">entity</span> orange_cup_near <span class="o">=</span> (<span class="s">"front orange cup"</span>, <span class="c">object</span>)
  <span class="k">entity</span> orange_cup_far <span class="o">=</span> (<span class="s">"back orange cup"</span>, <span class="c">object</span>)
@@ -467,7 +467,7 @@
  <span class="k">expect</span> g1: <span class="f">holding</span>(main, white_block)
  <span class="k">expect</span> g2: <span class="f">in</span>(white_block, bowl)</code></pre></div>
       </div>
-      <p class="cap codecap">From a development trial (not counted in the results table): the black block failed twice &rarr; Sol rewrote the plan.</p>
+      <p class="cap codecap">From a development trial (not counted in the results table): the black block failed twice &rarr; the reasoner rewrote the plan.</p>
     </div>
   </div>
 </section>
