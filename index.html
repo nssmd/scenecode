@@ -23,7 +23,6 @@
       <a class="navlink" href="#results">Results</a>
       <a class="navlink opt" href="#tasks">Real robot</a>
       <a class="navlink opt" href="#gallery">Rollouts</a>
-      <a class="navlink opt" href="#more">More</a>
       <a class="navlink opt" href="#programs">Programs</a>
       <a class="navlink opt" href="#cite">Cite</a>
     </nav>
@@ -116,13 +115,13 @@
       <button type="button" class="ctab" role="tab" aria-selected="false" data-k="libero">LIBERO</button>
       <button type="button" class="ctab" role="tab" aria-selected="false" data-k="controls">Controls</button>
     </div>
-    <div class="frame ar-169"><video id="cmp-player" src="media/cmp_bowl.mp4" poster="media/cmp_bowl_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video"></video></div>
-    <p class="cap" id="cmp-cap">Real robot. “put the {red, blue, wooden} block in the bowl”. SceneCode and the Fable 5.2 agent on each block, played in sync with a shared clock; the bars show each trial’s real duration. The baselines failed this task (see the results table).</p>
+    <div class="frame ar-169"><video id="cmp-player" src="media/cmp2_bowl.mp4" poster="media/cmp2_bowl_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video"></video></div>
+    <p class="cap" id="cmp-cap">Real robot, played in sync. SceneCode and the Fable 5.2 agent on the red, blue and wooden blocks.</p>
   </div>
 </section>
 <script>
 (function(){
-  var T = {"bowl": ["media/cmp_bowl.mp4", "media/cmp_bowl_poster.jpg", "Real robot. “put the {red, blue, wooden} block in the bowl”. SceneCode and the Fable 5.2 agent on each block, played in sync with a shared clock; the bars show each trial’s real duration. The baselines failed this task (see the results table)."], "cups1": ["media/cmp_cups1.mp4", "media/cmp_cups1_poster.jpg", "Real robot. “arrange the cups so that the scene looks like the reference image” (orange, orange, green on top)."], "cups2": ["media/cmp_cups2.mp4", "media/cmp_cups2_poster.jpg", "Real robot. Same instruction, second reference: green at the bottom, two oranges inside."], "studs": ["media/cmp_studs12.mp4", "media/cmp_studs12_poster.jpg", "Real robot. “put blocks into the bowl so that the total number of studs equals the number written on the paper” (12)."], "robodojo": ["media/site_sim_robodojo.mp4", "media/gallery/rd_fold.jpg", "Simulation. π0.5 (left) and SceneCode (right) on the same task and seed; success from the official RoboDojo evaluator."], "libero": ["media/site_sim_libero.mp4", "media/gallery/lb_gap.jpg", "Simulation. π0.5, a reasoner-rewritten instruction, and SceneCode on the same episode."], "controls": ["media/site_sim_ctrl.mp4", "media/gallery/droid_moved.jpg", "Simulation. DROID with the mug moved 8 cm (single episode), and SceneCode given another scene’s program on LIBERO-CF."]};
+  var T = {"bowl": ["media/cmp2_bowl.mp4", "media/cmp2_bowl_poster.jpg", "Real robot, played in sync. SceneCode and the Fable 5.2 agent on the red, blue and wooden blocks."], "cups1": ["media/cmp2_cups1.mp4", "media/cmp2_cups1_poster.jpg", "Real robot, played in sync. Five methods on the same scene; the last tile is the reference image."], "cups2": ["media/cmp2_cups2.mp4", "media/cmp2_cups2_poster.jpg", "Real robot, played in sync. Five methods on the same scene; the last tile is the reference image."], "studs": ["media/cmp2_studs12.mp4", "media/cmp2_studs12_poster.jpg", "Real robot, played in sync. Five methods on the same scene; the last tile shows the paper with the number."], "robodojo": ["media/site_sim_robodojo.mp4", "media/gallery/rd_fold.jpg", "Simulation. π0.5 (left) and SceneCode (right) on the same task and seed; success from the official RoboDojo evaluator."], "libero": ["media/site_sim_libero.mp4", "media/gallery/lb_gap.jpg", "Simulation. π0.5, a reasoner-rewritten instruction, and SceneCode on the same episode."], "controls": ["media/site_sim_ctrl.mp4", "media/gallery/droid_moved.jpg", "Simulation. DROID with the mug moved 8 cm (single episode), and SceneCode given another scene’s program on LIBERO-CF."]};
   var v = document.getElementById("cmp-player"), cap = document.getElementById("cmp-cap");
   document.querySelectorAll("#compare .ctab").forEach(function(b){
     b.addEventListener("click", function(){
@@ -321,7 +320,7 @@
 <section id="tasks" class="container grid">
   <div class="rail shead">
     <h2>Real-robot tasks</h2>
-    <p class="lead">Each comparison video shows SceneCode next to the other methods on the same scene.</p>
+    <p class="lead">Each video shows a SceneCode run next to the program the reasoner wrote for it.</p>
   </div>
   <figure class="wide" style="margin-bottom:var(--gap)">
     <div class="frame"><img src="media/realrobot_main.jpg" alt="Keyframes of SceneCode on the four real-robot tasks, one row per task, with the reference image or scene at the left" loading="lazy"></div>
@@ -337,7 +336,7 @@
       </ul>
       <div class="task-body">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_bowl.mp4" poster="media/cmp_bowl_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, block in the bowl"></video></div>
+          <div class="frame ar-169"><video data-auto src="media/sc_blue.mp4" poster="media/sc_blue_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
           <figcaption>SceneCode times: red 1:42, blue 1:01, wooden 0:56. Fable agent: red 1:54 (15 actions), blue 4:44 (28), wooden 0:58 (10). The agent gets no object coordinates, only a depth &ldquo;point&rdquo; tool.</figcaption>
         </figure>
       </div>
@@ -351,8 +350,8 @@
       </ul>
       <div class="task-body has-ref">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_cups1.mp4" poster="media/cmp_cups1_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 1"></video></div>
-          <figcaption>Comparison on the same scene.</figcaption>
+          <div class="frame ar-169"><video data-auto src="media/sc_cups1.mp4" poster="media/sc_cups1_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
+          <figcaption>SceneCode run: the program it wrote, with the goal it is working on highlighted.</figcaption>
         </figure>
         <figure class="side">
           <div class="frame"><img src="media/cups1_reference.png" alt="Reference image: orange, orange, green cups stacked" loading="lazy"></div>
@@ -369,8 +368,8 @@
       </ul>
       <div class="task-body has-ref">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_cups2.mp4" poster="media/cmp_cups2_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, stack cups 2"></video></div>
-          <figcaption>Comparison on the same scene.</figcaption>
+          <div class="frame ar-169"><video data-auto src="media/sc_cups2.mp4" poster="media/sc_cups2_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
+          <figcaption>SceneCode run: the program it wrote, with the goal it is working on highlighted.</figcaption>
         </figure>
         <figure class="side">
           <div class="frame"><img src="media/cups2_reference.png" alt="Reference image: green cup with two orange cups inside" loading="lazy"></div>
@@ -387,8 +386,8 @@
       </ul>
       <div class="task-body has-ref">
         <figure>
-          <div class="frame ar-169"><video data-auto src="media/cmp_studs12.mp4" poster="media/cmp_studs12_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Comparison video, 12 studs"></video></div>
-          <figcaption>Comparison on the same scene. <a class="a-quiet" href="#programs" style="text-decoration:underline">See a program rewrite</a>.</figcaption>
+          <div class="frame ar-169"><video data-auto src="media/sc_studs12.mp4" poster="media/sc_studs12_poster.jpg" muted loop playsinline controls preload="metadata" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
+          <figcaption>SceneCode run: the program it wrote, with the goal it is working on highlighted. <a class="a-quiet" href="#programs" style="text-decoration:underline">See a program rewrite</a>.</figcaption>
         </figure>
         <figure class="side">
           <div class="frame"><img src="media/studs12_scene.png" alt="Scene: blocks, a bowl and a paper with the number 12" loading="lazy"></div>
@@ -473,26 +472,6 @@
       <figcaption><span class="gtag">DROID sim</span> Put the can in the mug, with the mug moved 8 cm. <span class="gmeta">π0.5-DROID + encoder</span></figcaption>
     </figure>
   </div>
-</section>
-
-<!-- ============================ more real-robot ============================ -->
-<section id="more" class="container grid">
-  <div class="rail shead">
-    <h2>More real-robot results</h2>
-    <p class="lead">Final frames, hands of the operator removed.</p>
-  </div>
-  <figure class="wide">
-    <div class="frame"><img src="media/app_bowl_scenecode_vs_fable.jpg" alt="Block in the bowl, red, blue and wooden: SceneCode and the Fable agent both succeed; times 1:42, 1:01, 0:56 versus 1:54, 4:44, 0:58" loading="lazy"></div>
-    <figcaption>Block in the bowl: SceneCode (session 2) and the Fable 5.2 agent, which gets no object coordinates, only a depth &ldquo;point&rdquo; tool.</figcaption>
-  </figure>
-  <figure class="wide" style="margin-top:var(--gap)">
-    <div class="frame"><img src="media/app_failure_contrast.jpg" alt="End of trial for a baseline and for SceneCode on the two cup tasks and the 12-studs task" loading="lazy"></div>
-    <figcaption>Same task, end of trial: a baseline (left) and SceneCode (right).</figcaption>
-  </figure>
-  <figure class="wide" style="margin-top:var(--gap)">
-    <div class="frame"><img src="media/app_studs12_replan.jpg" alt="Keyframes of a 12-studs trial in which the plan changes to green plus white blocks after the black block slips" loading="lazy"></div>
-    <figcaption>Changing the plan mid-task. Development trial, not counted in the results table.</figcaption>
-  </figure>
 </section>
 
 <!-- ============================ programs ============================ -->
