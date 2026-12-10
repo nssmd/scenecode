@@ -64,7 +64,7 @@
   });
 
   // contents: mark the section in view
-  var links = document.querySelectorAll('.toc a');
+  var links = document.querySelectorAll('.masthead nav a');
   if (links.length && 'IntersectionObserver' in window) {
     var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
     var tio = new IntersectionObserver(function (es) {

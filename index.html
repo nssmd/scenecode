@@ -7,37 +7,34 @@
 <meta name="description" content="SceneCode: a RoboBridge from a frozen reasoner to a frozen π0.5.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav class="toc" aria-label="Contents">
-  <h2>Contents</h2>
-  <a href="#overview">Overview</a>
-  <a href="#method">Method</a>
-  <a href="#results">Results</a>
-  <a class="sub" href="#sim">Simulation</a>
-  <a class="sub" href="#real">Real robot</a>
-  <a href="#compare">Side by side</a>
-  <a href="#tasks">Real-robot tasks</a>
-  <a class="sub" href="#task-bowl">Block in bowl</a>
-  <a class="sub" href="#task-cups1">Stack cups 1</a>
-  <a class="sub" href="#task-cups2">Stack cups 2</a>
-  <a class="sub" href="#task-studs">12 studs</a>
-  <a href="#rollouts">Rollouts</a>
-  <a href="#programs">SceneCode programs</a>
-  <a href="#cite">Citation</a>
-</nav>
+<header class="masthead"><div class="bar">
+  <a class="logo" href="#top">SceneCode</a>
+  <nav class="toc" aria-label="Contents">
+    <a href="#overview">Overview</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#compare">Side by side</a>
+    <a href="#tasks">Real robot</a>
+    <a href="#rollouts">Rollouts</a>
+    <a href="#programs">Programs</a>
+    <a href="#cite">Citation</a>
+  </nav>
+  <a class="btn btn-solid btn-small end" href="https://github.com/nssmd/compass-release" target="_blank" rel="noopener">Code</a>
+</div></header>
 
 <main class="doc">
-<header class="hero">
-  <p class="wordmark">Scene<i>Code</i></p>
-  <h1>A RoboBridge From A Frozen Reasoner To A Frozen &pi;0.5</h1>
+<header class="hero" id="top">
+  <p class="wordmark">SceneCode</p>
+  <h1>A RoboBridge from a frozen reasoner to a frozen &pi;0.5</h1>
   <p class="authors">Anonymous Authors</p>
   <p class="links">
-    <span class="paper-btn off" title="Coming soon">Paper (coming soon)</span>
-    <a class="paper-btn" href="https://github.com/nssmd/compass-release" target="_blank" rel="noopener">Code</a>
-    <a class="paper-btn" href="media/scenecode_demo.mp4">Video</a>
+    <span class="btn off" title="Coming soon">Paper (coming soon)</span>
+    <a class="btn btn-solid" href="https://github.com/nssmd/compass-release" target="_blank" rel="noopener">Code</a>
+    <a class="btn" href="media/scenecode_demo.mp4">Video</a>
   </p>
   <p class="tldr"><b>TL;DR:</b> A frozen reasoner writes <b>SceneCode</b>, a short program of goals and checks for the scene. A <b>3.8M-parameter encoder</b> turns the current goal into one vector inside a frozen &pi;0.5. Neither model is fine-tuned. On a real Franka Panda, SceneCode completes <b>29 of 30</b> trials.</p>
 </header>
@@ -59,14 +56,14 @@
 </div>
 
 <section id="overview">
-<h2 class="tagline">Overview.</h2>
+<h2 class="part-head">Overview</h2>
 <p>Vision-language-action (VLA) policies such as &pi;0.5 execute familiar skills reliably but miss their targets when an instruction recombines those skills in a new way, while frontier reasoners can state where things should go yet cannot move a robot. We ask whether the reasoner&rsquo;s knowledge can be delivered to the policy without changing the weights of either model. In SceneCode, a frozen reasoner (Sol, GPT-6.1 Sol) writes a SceneCode program, a typed program of entities, end-effector goal poses, temporal constraints, and checks it expects to pass, which serves as the bridge between the two systems: a 3.8M-parameter encoder maps the active goal of the program, relative to the end effector, to a vector that is added to the language-token residual stream of frozen &pi;0.5 (layer 10; layer 6 on RoboDojo). A control channel corrects the policy online, as the expert does in DAgger: positions are re-measured every chunk, and at every review Sol rewrites the program and states for each step whether &pi;0.5 acts alone, is steered by the encoder, or is replaced by precise execution; the gripper is released only once Sol confirms arrival. On held-out RoboDojo tasks, the program reduces the median open-loop approach error of the end effector from 20.9 cm to 3.36 cm, while a shuffled program leaves it at 25.7 cm. On all 42 RoboDojo simulation tasks under the official scoring, SceneCode scores 27.6 against 11.4 for the official &pi;0.5 entry and is higher in every dimension. On five LIBERO benchmarks whose instructions rebind skills to new targets, SceneCode raises &pi;0.5&rsquo;s success on every one (LIBERO-OOD 84.3% vs. 37.8%, LangGap 61.5% vs. 25.2%), whereas an instruction rewritten by the same reasoner stays within 4 points of &pi;0.5. On DROID data the encoder halves the error to a shifted target (8.86 to 4.55 cm), and in simulated DROID scenes with a moved target, releasing the gripper on confirmed arrival lifts success from 0&ndash;35% to 80&ndash;100% on all three tasks in the best check configuration, where frozen &pi;0.5 reaches 0&ndash;10%. On a real Franka Panda, SceneCode completes 29 of 30 trials over four tasks. &pi;0.5 and a reasoner-rewritten instruction complete none of 60, and SceneCode without the encoder completes 2 of 30. Removing the encoder costs 35&ndash;36 points of success.</p>
 <figure class="wide"><div class="vwrap"><video src="media/scenecode_demo.mp4" poster="media/demo_poster.jpg" controls playsinline preload="none" aria-label="SceneCode overview video with narration"></video></div>
 <figcaption>Overview video with narration (7 min).</figcaption></figure>
 </section>
 
 <section id="method">
-<h2 class="tagline">Method.</h2>
+<h2 class="part-head">Method</h2>
 <p>The reasoner writes a program for the scene. An encoder passes the current goal to the policy. A control loop checks progress and corrects the policy while it runs.</p>
 <figure class="card"><img src="media/method_scenecode.jpg" alt="SceneCode written by the reasoner for a cup-stacking scene" loading="lazy">
 <figcaption>Write and ground. The reasoner names objects in the first frame, then writes goals, their order and the check it expects after each goal.</figcaption></figure>
@@ -85,7 +82,7 @@
 </section>
 
 <section id="results">
-<h2 class="tagline">Results.</h2>
+<h2 class="part-head">Results</h2>
 <h3 class="subtag" id="sim">Simulation</h3>
 <p>RoboDojo, all 42 tasks, official scoring.</p>
 <div class="card table">
@@ -130,7 +127,7 @@
     <p class="cap">Median end-effector approach error. Lower is better.</p></div>
 </div>
 
-<h3 class="subtag" id="real">Real Robot</h3>
+<h3 class="subtag" id="real">Real robot</h3>
 <p>SceneCode completes 29 of 30 trials over four tasks. &pi;0.5 and the rewritten instruction complete none of 60. SceneCode without the encoder completes 2 of 30.</p>
 <div class="card table">
 <table class="rtable rr"><thead><tr><th scope="col">Task</th><th scope="col" class="num">SceneCode</th><th scope="col" class="num">w/o encoder</th><th scope="col" class="num">&pi;0.5</th><th scope="col" class="num">Rewrite + &pi;0.5</th><th scope="col" class="num">Fable agent</th></tr></thead><tbody>
@@ -160,12 +157,12 @@
 <div class="brow"><span class="lbl">12 studs <em>SceneCode</em></span><span class="track"><span class="bfill a" style="width:16.4%"></span><span class="val">1:58</span></span></div>
 <div class="brow"><span class="lbl">12 studs <em>Fable agent</em></span><span class="track"><span class="bfill b" style="width:22.8%"></span><span class="val">2:44</span></span></div>
 </div>
-<p class="cap">SceneCode in wine red, the Fable 5.2 agent in grey. Failed trials are not included.</p>
+<p class="cap">SceneCode in black, the Fable 5.2 agent in grey. Failed trials are not included.</p>
 </div>
 </section>
 
 <section id="compare">
-<h2 class="tagline">Side By Side.</h2>
+<h2 class="part-head">Side by side</h2>
 <p>Every method on the same scene, played together. Pick a task.</p>
 <div class="pills" role="tablist" aria-label="Comparison videos">
 <button type="button" class="pill" role="tab" aria-selected="true" data-k="bowl">Block in bowl</button>
@@ -182,18 +179,18 @@
 </section>
 
 <section id="tasks">
-<h2 class="tagline">Real-Robot Tasks.</h2>
+<h2 class="part-head">Real-robot tasks</h2>
 <p>Four tasks on a Franka Panda with a frozen &pi;0.5-DROID policy. Each video shows one SceneCode run next to the program the reasoner wrote for it.</p>
 <section class="task" id="task-bowl">
-<h3 class="subtag">Put The Block In The Bowl</h3>
+<h3 class="subtag">Put the block in the bowl</h3>
 <p class="instr">Instruction: <q>put the {red, blue, wooden} block in the bowl</q></p>
 <p class="score">SceneCode 15/15 · w/o encoder 2/15 · π0.5 0/15 · rewrite 0/15 · Fable agent 15/15</p>
 <figure class="wide"><div class="vwrap"><video data-auto src="media/sc_blue.mp4" poster="media/sc_blue_poster.jpg" muted loop playsinline controls preload="none" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
 <figcaption>A SceneCode run. Left: the program the reasoner wrote, with the goal being worked on highlighted. Right: the robot.</figcaption></figure>
-<div class="task-foot"><p>Mean time of a success: SceneCode 8:27, 6:52 and 15:05 for the red, blue and wooden block. Fable agent 1:54, 4:44 and 3:46. The agent gets no object coordinates here, only a depth pointing tool.</p></div>
+<div class="task-foot"><p>Mean time of a success: SceneCode 1:16, 1:32 and 1:25 for the red, blue and wooden block. Fable agent 1:54, 4:44 and 3:46. The agent gets no object coordinates here, only a depth pointing tool.</p></div>
 </section>
 <section class="task" id="task-cups1">
-<h3 class="subtag">Stack Cups To Match A Reference (1)</h3>
+<h3 class="subtag">Stack cups to match a reference (1)</h3>
 <p class="instr">Instruction: <q>arrange the cups so that the scene looks like the reference image</q></p>
 <p class="score">SceneCode 5/5 · w/o encoder 0/5 · π0.5 0/5 · rewrite 0/5 · Fable agent 3/5</p>
 <figure class="wide"><div class="vwrap"><video data-auto src="media/sc_cups1.mp4" poster="media/sc_cups1_poster.jpg" muted loop playsinline controls preload="none" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
@@ -201,7 +198,7 @@
 <div class="task-foot"><figure class="ref"><img src="media/cups1_reference.png" alt="Reference: orange, orange, green on top." loading="lazy"><figcaption>Reference: orange, orange, green on top.</figcaption></figure><p>Mean time of a success: SceneCode 2:05, Fable agent 11:24.</p></div>
 </section>
 <section class="task" id="task-cups2">
-<h3 class="subtag">Stack Cups To Match A Reference (2)</h3>
+<h3 class="subtag">Stack cups to match a reference (2)</h3>
 <p class="instr">Instruction: <q>arrange the cups so that the scene looks like the reference image</q></p>
 <p class="score">SceneCode 5/5 · w/o encoder 0/5 · π0.5 0/5 · rewrite 0/5 · Fable agent 2/5</p>
 <figure class="wide"><div class="vwrap"><video data-auto src="media/sc_cups2.mp4" poster="media/sc_cups2_poster.jpg" muted loop playsinline controls preload="none" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
@@ -209,7 +206,7 @@
 <div class="task-foot"><figure class="ref"><img src="media/cups2_reference.png" alt="Reference: green at the bottom, two oranges inside." loading="lazy"><figcaption>Reference: green at the bottom, two oranges inside.</figcaption></figure><p>Mean time of a success: SceneCode 2:08, Fable agent 9:39.</p></div>
 </section>
 <section class="task" id="task-studs">
-<h3 class="subtag">Blocks Totalling 12 Studs</h3>
+<h3 class="subtag">Blocks totalling 12 studs</h3>
 <p class="instr">Instruction: <q>put blocks into the bowl so that the total number of studs equals the number written on the paper</q></p>
 <p class="score">SceneCode 4/5 · w/o encoder 0/5 · π0.5 0/5 · rewrite 0/5 · Fable agent 2/5</p>
 <figure class="wide"><div class="vwrap"><video data-auto src="media/sc_studs12.mp4" poster="media/sc_studs12_poster.jpg" muted loop playsinline controls preload="none" aria-label="SceneCode run with its program highlighted as it executes"></video></div>
@@ -223,7 +220,7 @@
 </section>
 
 <section id="rollouts">
-<h2 class="tagline">Rollouts.</h2>
+<h2 class="part-head">Rollouts</h2>
 <p>Successful SceneCode trials on the real robot and in three simulators. Real-robot clips are sped up. The speed is noted under each clip.</p>
 <div class="gallery">
 <figure class="gtile"><div class="vwrap vlab"><video data-auto src="media/gallery/real_cups2.mp4" poster="media/gallery/real_cups2.jpg" muted loop playsinline preload="none" aria-label="Stack cups: green at the bottom, two oranges inside."></video><span>real</span></div><figcaption>Stack cups: green at the bottom, two oranges inside. <i>shown at 8×</i></figcaption></figure>
@@ -244,7 +241,7 @@
 </section>
 
 <section id="programs">
-<h2 class="tagline">SceneCode Programs.</h2>
+<h2 class="part-head">SceneCode programs</h2>
 <p>Programs the reasoner (Claude Fable 5.2) wrote in real-robot runs, verbatim.</p>
 <div class="pills" role="tablist" aria-label="Programs">
   <button type="button" class="pill" role="tab" aria-selected="true" data-pane="pane-c1">Stack cups 1</button>
@@ -319,7 +316,7 @@
 </section>
 
 <section id="cite">
-<h2 class="tagline">Citation.</h2>
+<h2 class="part-head">Citation</h2>
 <div class="bib"><button type="button" class="copy" data-copy="bibtex">Copy</button><pre><code id="bibtex">@article{scenecode2026,
   title   = {SceneCode: A RoboBridge from a Frozen Reasoner to a Frozen $\pi_{0.5}$},
   author  = {Anonymous Authors},
@@ -327,7 +324,7 @@
   year    = {2026}
 }</code></pre></div>
 </section>
-<footer><p>Page layout after <a href="https://cleo.blog/" target="_blank" rel="noopener">cleo.blog</a>.</p></footer>
+<footer><p>SceneCode, 2026.</p></footer>
 </main>
 <script src="main.js"></script>
 </body>
